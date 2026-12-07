@@ -2,6 +2,9 @@
   base = "web"
   command = "npm run build"
   publish = "dist"
+  # No usamos Netlify Functions. Sin esto, si el panel apunta "Functions directory" a dist,
+  # Netlify intenta empaquetar el service worker (dist/sw.js) como función y el deploy falla.
+  functions = "netlify/functions"
 
 [[redirects]]
   from = "/*"
