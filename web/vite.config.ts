@@ -17,10 +17,12 @@ export default defineConfig({
       registerType: 'prompt',
       injectRegister: false,
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,json}'],
       },
       devOptions: { enabled: false, type: 'module' },
       includeAssets: ['favicon.png', 'logo.webp', 'icons/apple-touch-icon-180.png'],
+      // .json en vez de .webmanifest: Render Static lo sirve como application/json (con .webmanifest lo mandaba como binary/octet-stream).
+      manifestFilename: 'manifest.json',
       manifest: {
         name: 'Tablero de Limpieza',
         short_name: 'Limpieza',

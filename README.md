@@ -90,11 +90,8 @@ flowchart LR
         W["🧹 Trabajadores<br/>(celular, PWA)"]
     end
 
-    subgraph Netlify
-        PWA["Vue 3 PWA<br/>+ Service Worker"]
-    end
-
     subgraph Render
+        PWA["Vue 3 PWA<br/>Static Site"]
         API["Spring Boot API<br/>JWT · Flyway"]
         JOB["⏰ Aviso 6:00"]
     end
@@ -124,7 +121,7 @@ tablero-limpieza/
 └── web/       PWA · Vue 3 · TypeScript · Vite
 ```
 
-Todo corre en **planes gratuitos** (Render, Netlify, Neon, Cloudinary y cron-job.org).
+Todo corre en **planes gratuitos** (Render, Neon, Cloudinary y cron-job.org).
 
 ## Tecnologías
 
@@ -135,7 +132,7 @@ Todo corre en **planes gratuitos** (Render, Netlify, Neon, Cloudinary y cron-job
 | **PWA** | vite-plugin-pwa (Workbox, `injectManifest`) · Web Push con VAPID · caché *network-first* para "Hoy" |
 | **Archivos** | Cloudinary (miniaturas con transformaciones en la URL) · compresión en el navegador con `browser-image-compression` |
 | **Tests** | JUnit 5 · AssertJ · Mockito · MockMvc · **Testcontainers** (PostgreSQL real) |
-| **Infra** | Docker (build multi-stage) · Render · Netlify · Neon · cron-job.org |
+| **Infra** | Docker (build multi-stage) · Render (Web Service + Static Site) · Neon · cron-job.org |
 
 ## Detalles técnicos destacados
 
@@ -203,7 +200,7 @@ mvn test
 |---|---|---|
 | Base de datos | **Neon** | Connection string *pooled* con `sslmode=require` |
 | API | **Render** (Docker, plan Free) | Root directory `backend`, health check `/api/health` |
-| Web | **Netlify** | Base `web`, variable `VITE_API_URL` (ver `web/netlify.toml`) |
+| Web | **Render** Static Site | Root `web`, build `npm ci && npm run build`, publish `dist`, variable `VITE_API_URL`, rewrite `/*` → `/index.html` |
 | Fotos | **Cloudinary** | `CLOUDINARY_URL` |
 | Keep-alive | **cron-job.org** | `GET /api/health` cada 10 min |
 
