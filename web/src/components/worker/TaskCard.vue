@@ -26,7 +26,7 @@ const emit = defineEmits<{ open: []; toggle: [] }>()
     <div v-if="!readonly && task.status !== 'SKIPPED'" class="border-t border-slate-100 p-3">
       <button
         v-if="task.status !== 'DONE'"
-        class="flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-bold text-white active:bg-emerald-800 disabled:opacity-60"
+        class="press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-bold text-white active:bg-emerald-800 disabled:opacity-60"
         :disabled="busy"
         @click="emit('toggle')"
       >
@@ -34,7 +34,7 @@ const emit = defineEmits<{ open: []; toggle: [] }>()
       </button>
       <button
         v-else
-        class="flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 text-lg font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-60"
+        class="press flex h-14 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 text-lg font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-60"
         :disabled="busy"
         @click="emit('toggle')"
       >

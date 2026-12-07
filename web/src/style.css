@@ -8,6 +8,10 @@
   --color-brand-600: #0e7490;
   --color-brand-700: #155e75;
   --color-brand-800: #164e63;
+  /* Curvas de movimiento. --ease-out reemplaza la de Tailwind por una más marcada (las clases ease-out existentes la usan). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -54,4 +58,95 @@
 }
 .drag-chosen {
   @apply shadow-lg ring-2 ring-brand-500;
+}
+
+/* ---------- Movimiento ---------- */
+
+/* Botones: se hunden un poco al tocarlos (confirma que la app "escuchó"). */
+@utility press {
+  transition-property: transform, color, background-color, border-color, opacity;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+/* Modales (AppModal): en el celular es una hoja que sube desde abajo; en pantallas ≥ 640 px, un panel centrado con zoom leve. */
+.modal-enter-active .modal-backdrop {
+  transition: opacity 300ms var(--ease-out);
+}
+.modal-leave-active .modal-backdrop {
+  transition: opacity 200ms var(--ease-out);
+}
+.modal-enter-from .modal-backdrop,
+.modal-leave-to .modal-backdrop {
+  opacity: 0;
+}
+.modal-enter-active .modal-panel {
+  transition: transform 400ms var(--ease-drawer);
+}
+.modal-leave-active .modal-panel {
+  transition: transform 220ms var(--ease-out);
+}
+.modal-enter-from .modal-panel,
+.modal-leave-to .modal-panel {
+  transform: translateY(100%);
+}
+@media (min-width: 40rem) {
+  .modal-enter-active .modal-panel {
+    transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out);
+  }
+  .modal-leave-active .modal-panel {
+    transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+  }
+  .modal-enter-from .modal-panel,
+  .modal-leave-to .modal-panel {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+/* Avisos: bajan desde arriba y se van por donde vinieron. */
+.toast-enter-active {
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+.toast-leave-active {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+/* Check del checklist. */
+.check-enter-active {
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.check-enter-from {
+  transform: scale(0.9);
+  opacity: 0;
+}
+
+/* Movimiento reducido: solo fundidos, sin desplazamientos ni zoom. */
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter-active .modal-panel,
+  .modal-leave-active .modal-panel,
+  .toast-enter-active,
+  .toast-leave-active,
+  .check-enter-active {
+    transition: opacity 200ms ease;
+  }
+  .modal-enter-from .modal-panel,
+  .modal-leave-to .modal-panel,
+  .toast-enter-from,
+  .toast-leave-to,
+  .check-enter-from {
+    transform: none;
+    opacity: 0;
+  }
+  .press:active:not(:disabled) {
+    transform: none;
+  }
 }

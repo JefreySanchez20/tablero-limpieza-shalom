@@ -15,7 +15,7 @@ const props = withDefaults(
 )
 
 const classes = computed(() => [
-  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors select-none',
+  'inline-flex items-center justify-center gap-2 rounded-xl font-semibold press select-none',
   'disabled:opacity-50',
   props.block && 'w-full',
   {

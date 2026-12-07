@@ -8,12 +8,7 @@ const icons = { info: Info, success: CircleCheck, error: CircleAlert }
 
 <template>
   <div class="pointer-events-none fixed inset-x-0 top-3 z-[60] flex flex-col items-center gap-2 px-4 pt-safe" aria-live="polite">
-    <TransitionGroup
-      enter-active-class="transition duration-200 ease-out"
-      enter-from-class="-translate-y-2 opacity-0"
-      leave-active-class="transition duration-150 ease-in"
-      leave-to-class="opacity-0"
-    >
+    <TransitionGroup name="toast">
       <div
         v-for="t in ui.toasts"
         :key="t.id"

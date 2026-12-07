@@ -52,7 +52,7 @@ async function onPick(e: Event) {
     <input ref="input" type="file" accept="image/*" capture="environment" class="sr-only" tabindex="-1" aria-hidden="true" @change="onPick" />
     <button
       type="button"
-      class="flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white text-lg font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-60"
+      class="press flex h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-white text-lg font-semibold text-slate-700 active:bg-slate-100 disabled:opacity-60"
       :disabled="disabled || stage !== 'idle'"
       @click="input?.click()"
     >

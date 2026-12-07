@@ -19,7 +19,7 @@ const emit = defineEmits<{ toggle: [] }>()
       :class="done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 bg-white'"
       aria-hidden="true"
     >
-      <Check v-if="done" class="size-6" stroke-width="3" />
+      <Transition name="check"><Check v-if="done" class="size-6" stroke-width="3" /></Transition>
     </span>
     <span :class="done && 'text-slate-500 line-through'">{{ text }}</span>
   </button>
