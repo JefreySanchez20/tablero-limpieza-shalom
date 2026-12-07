@@ -1,5 +1,16 @@
 <script setup lang="ts">
-import { CalendarOff, ChartNoAxesColumn, LayoutGrid, MapPin, UserRound, Users } from 'lucide-vue-next'
+import { useRouter } from 'vue-router'
+import { CalendarOff, ChartNoAxesColumn, LayoutGrid, LogOut, MapPin, UserRound, Users } from 'lucide-vue-next'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+/** En PC el botón está siempre a la vista; en el celular se cierra sesión desde Cuenta. */
+function logout() {
+  auth.logout()
+  router.replace('/login')
+}
 
 // `short` se usa en las pestañas de abajo del celular (6 pestañas en ~390 px).
 const tabs = [
@@ -32,6 +43,16 @@ const tabs = [
             {{ t.label }}
           </RouterLink>
         </nav>
+        <div class="ml-auto hidden items-center gap-3 lg:flex">
+          <span class="text-sm text-slate-500">{{ auth.user?.fullName }}</span>
+          <button
+            type="button"
+            class="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            @click="logout"
+          >
+            <LogOut class="size-4" aria-hidden="true" /> Cerrar sesión
+          </button>
+        </div>
       </div>
     </header>
 
