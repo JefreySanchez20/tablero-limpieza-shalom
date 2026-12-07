@@ -1,0 +1,23 @@
+# Copia este archivo como application-local.yml (está en .gitignore) y arranca con:
+#   SPRING_PROFILES_ACTIVE=dev mvn spring-boot:run
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/limpieza
+    username: limpieza
+    password: limpieza
+app:
+  jwt.secret: cambia-esto-por-un-secreto-largo-de-al-menos-64-caracteres-aleatorios-0123456789
+  web-origin: http://localhost:5173
+  # Fase 3: npx web-push generate-vapid-keys
+  vapid:
+    public-key: <VAPID_PUBLIC_KEY>
+    private-key: <VAPID_PRIVATE_KEY>
+    subject: mailto:tu-correo@ejemplo.com
+  # Sin cloudinary-url, en el perfil dev las fotos se guardan en ./uploads
+  # cloudinary-url: cloudinary://<api_key>:<api_secret>@<cloud_name>
+  admin:
+    username: admin
+    password: admin1234
+springdoc:
+  swagger-ui.enabled: true
+  api-docs.enabled: true

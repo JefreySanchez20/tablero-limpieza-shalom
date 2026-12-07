@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+.env.*
+src/main/resources/application-local.yml
+*.log
+.DS_Store
+uploads/

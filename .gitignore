@@ -1,0 +1,11 @@
+.DS_Store
+.idea/
+.vscode/
+.env
+
+# Documentación interna (no se sube)
+CLAUDE.md
+.claude/
+
+# El logo original ya está copiado en web/public/logo.webp
+/logoshalom.webp

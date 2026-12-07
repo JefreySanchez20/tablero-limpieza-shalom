@@ -1,0 +1,40 @@
+spring:
+  application.name: tablero-limpieza-api
+  profiles.default: prod
+  config.import: optional:classpath:application-local.yml
+  main.lazy-initialization: true
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: America/Lima
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 3
+      minimum-idle: 0
+  flyway.enabled: true
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
+  jackson:
+    time-zone: America/Lima
+    serialization.write-dates-as-timestamps: false
+server:
+  port: ${PORT:8080}
+app:
+  jwt.secret: ${JWT_SECRET}
+  web-origin: ${WEB_ORIGIN:}
+  admin:
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+  # Fase 3. Si faltan, las fotos / notificaciones responden 503 y la web lo explica.
+  cloudinary-url: ${CLOUDINARY_URL:}
+  vapid:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:}
+springdoc:
+  swagger-ui.enabled: ${SWAGGER_ENABLED:false}
+  api-docs.enabled: ${SWAGGER_ENABLED:false}
