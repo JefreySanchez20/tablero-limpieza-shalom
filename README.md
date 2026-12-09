@@ -13,7 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](#tecnologías)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](#tecnologías)
 [![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)](#pwa-offline-y-notificaciones)
-[![Tests](https://img.shields.io/badge/tests-51_en_verde-success)](#tests)
+[![Tests](https://img.shields.io/badge/tests-59_en_verde-success)](#tests)
 
 [Funcionalidades](#funcionalidades) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Correr en local](#correr-en-local) · [Despliegue](#despliegue)
 
@@ -42,7 +42,7 @@ En un local con ~6 personas de limpieza, la asignación de zonas se hacía a man
 - **Copiar la semana anterior** y **limpiar la semana** (solo lo pendiente).
 - **Ausencias**: al registrar una falta, sus zonas de ese día se **reasignan solas** entre los demás.
 - **Compartir por WhatsApp**: genera el mensaje del día listo para enviar.
-- **Resumen de cumplimiento** por trabajador (no penaliza los días que todavía no llegan).
+- **Resumen con indicadores** por semana o mes: cumplimiento del equipo y de cada trabajador, tendencia de 8 semanas, hora promedio en que terminan, % de tareas con foto, faltas y las zonas que más quedan sin hacer (no penaliza los días que todavía no llegan).
 - **Fotos y checklist** de cada tarea, con miniaturas en las tarjetas.
 - Gestión de **zonas** (dificultad 1–3, días en que tocan, checklist) y **trabajadores** (usuario + PIN, color, activar/desactivar).
 
@@ -162,6 +162,7 @@ Nunca asigna a quien tiene una **ausencia** ese día ni a trabajadores desactiva
 - El backend en Render "duerme" tras 15 min: la web muestra *"Despertando el servidor…"* y reintenta sola. Un ping cada 10 min lo mantiene despierto.
 - Pool de 3 conexiones y JVM ajustada para 512 MB de RAM.
 - Las fotos se comprimen en el celular antes de subir (de varios MB a ≤ 500 KB) para cuidar los créditos de Cloudinary.
+- **Limpieza automática** cada madrugada: borra las fotos de más de 90 días (configurable) y las que quedaron sin tarjeta. Las tarjetas y su historial se conservan.
 
 ## Correr en local
 
@@ -192,7 +193,7 @@ cd backend
 mvn test
 ```
 
-**51 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
+**59 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
 
 ## Despliegue
 
@@ -204,7 +205,7 @@ mvn test
 | Fotos | **Cloudinary** | `CLOUDINARY_URL` |
 | Keep-alive | **cron-job.org** | `GET /api/health` cada 10 min |
 
-Variables del backend: `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `WEB_ORIGIN`, `CLOUDINARY_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `TZ=America/Lima`.
+Variables del backend: `DATABASE_URL`, `DB_USER`, `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `WEB_ORIGIN`, `CLOUDINARY_URL`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `TZ=America/Lima` y, opcional, `PHOTO_RETENTION_DAYS` (default 90).
 
 Cada `git push` a `main` vuelve a desplegar la API y la web automáticamente.
 

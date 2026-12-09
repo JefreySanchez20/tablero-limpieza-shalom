@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Ban, Check, Clock, Trash2 } from 'lucide-vue-next'
+import { Ban, Check, Clock, Trash2, ImageOff } from 'lucide-vue-next'
 import ActionSheet from '@/components/common/ActionSheet.vue'
 import AppButton from '@/components/common/AppButton.vue'
 import ConfirmDialog from '@/components/common/ConfirmDialog.vue'
@@ -162,6 +162,9 @@ const statusOptions: { value: AssignmentStatus; label: string; icon: typeof Chec
         <img :src="thumbUrl(a.photoUrl, 640)" alt="Foto que subió el trabajador" class="max-h-72 w-full object-cover" />
         <span class="block px-3 py-1.5 text-xs text-slate-500">Toca para ver la foto completa</span>
       </a>
+      <p v-else-if="a.photoExpired" class="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-500">
+        <ImageOff class="size-4 shrink-0" aria-hidden="true" /> La foto se borró automáticamente (más de 3 meses).
+      </p>
 
       <div v-if="a.checklist.length">
         <p class="mb-1 text-sm font-medium">Checklist ({{ a.checklist.filter((c) => c.done).length }}/{{ a.checklist.length }})</p>

@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.limpieza.api.absence.Absence;
@@ -19,6 +20,7 @@ import pe.limpieza.api.assignment.Assignment;
 import pe.limpieza.api.assignment.AssignmentRepository;
 import pe.limpieza.api.assignment.AssignmentStatus;
 import pe.limpieza.api.common.TimeUtils;
+import pe.limpieza.api.photo.PhotosDiscardedEvent;
 import pe.limpieza.api.user.Role;
 import pe.limpieza.api.user.User;
 import pe.limpieza.api.user.UserRepository;
@@ -40,14 +42,17 @@ public class RotationService {
     private final UserRepository users;
     private final AbsenceRepository absences;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public RotationService(AssignmentRepository assignments, ZoneRepository zones, UserRepository users,
-                           AbsenceRepository absences, Clock clock) {
+                           AbsenceRepository absences, Clock clock,
+                           ApplicationEventPublisher events) {
         this.assignments = assignments;
         this.zones = zones;
         this.users = users;
         this.absences = absences;
         this.clock = clock;
+        this.events = events;
     }
 
     /**
@@ -62,6 +67,10 @@ public class RotationService {
         List<Assignment> week = new ArrayList<>(assignments.findByDateBetween(weekStart, weekEnd));
         if (overwrite) {
             List<Assignment> pending = week.stream().filter(a -> a.getStatus() == AssignmentStatus.PENDING).toList();
+            PhotosDiscardedEvent discarded = PhotosDiscardedEvent.of(pending);
+            if (discarded != null) {
+                events.publishEvent(discarded);
+            }
             assignments.deleteAll(pending);
             assignments.flush(); // antes de insertar: UNIQUE (date, zone_id)
             week.removeAll(pending);

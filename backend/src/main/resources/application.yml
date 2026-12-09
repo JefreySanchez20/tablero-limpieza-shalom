@@ -31,6 +31,8 @@ app:
     password: ${ADMIN_PASSWORD:}
   # Fase 3. Si faltan, las fotos / notificaciones responden 503 y la web lo explica.
   cloudinary-url: ${CLOUDINARY_URL:}
+  # Las fotos de tarjetas más antiguas que esto se borran cada madrugada (PhotoCleanupJob).
+  photo-retention-days: ${PHOTO_RETENTION_DAYS:90}
   vapid:
     public-key: ${VAPID_PUBLIC_KEY:}
     private-key: ${VAPID_PRIVATE_KEY:}

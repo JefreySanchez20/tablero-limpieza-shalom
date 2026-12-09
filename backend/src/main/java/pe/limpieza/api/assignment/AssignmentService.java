@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.limpieza.api.common.ApiException;
 import pe.limpieza.api.common.TimeUtils;
+import pe.limpieza.api.photo.PhotosDiscardedEvent;
 import pe.limpieza.api.push.AssignedTodayEvent;
 import pe.limpieza.api.user.User;
 import pe.limpieza.api.user.WorkerService;
@@ -123,6 +124,10 @@ public class AssignmentService {
     public void delete(Long id) {
         Assignment a = find(id);
         LocalDate date = a.getDate();
+        PhotosDiscardedEvent discarded = PhotosDiscardedEvent.of(List.of(a));
+        if (discarded != null) {
+            events.publishEvent(discarded);
+        }
         assignments.delete(a);
         assignments.flush();
         renumber(date, null);

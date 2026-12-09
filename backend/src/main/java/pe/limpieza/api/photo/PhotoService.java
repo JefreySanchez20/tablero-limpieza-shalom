@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 import java.util.Set;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.multipart.MultipartFile;
 import pe.limpieza.api.assignment.Assignment;
 import pe.limpieza.api.assignment.AssignmentDto;
@@ -16,6 +19,7 @@ import pe.limpieza.api.common.TimeUtils;
 @Service
 public class PhotoService {
 
+    public static final String ROOT_FOLDER = "tablero-limpieza";
     static final long MAX_BYTES = 5L * 1024 * 1024;
     static final Set<String> TYPES = Set.of("image/jpeg", "image/png", "image/webp");
     private static final DateTimeFormatter YYYY_MM = DateTimeFormatter.ofPattern("yyyy-MM");
@@ -52,14 +56,22 @@ public class PhotoService {
         }
 
         var now = TimeUtils.now(clock);
-        String url = storage.upload(bytes, type, "tablero-limpieza/" + now.format(YYYY_MM),
+        String url = storage.upload(bytes, type, ROOT_FOLDER + "/" + now.format(YYYY_MM),
                 "assignment-" + a.getId() + "-" + now.toInstant().toEpochMilli());
         String previous = a.getPhotoUrl();
         a.setPhotoUrl(url);
+        a.setPhotoExpired(false);
         a.setUpdatedAt(now);
         if (previous != null && !previous.equals(url)) {
             storage.delete(previous);
         }
         return AssignmentDto.from(a);
+    }
+
+    /** Se borraron tarjetas con foto: se borran también de Cloudinary, solo si la transacción se confirmó. */
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onDiscarded(PhotosDiscardedEvent e) {
+        e.urls().forEach(storage::delete);
     }
 }

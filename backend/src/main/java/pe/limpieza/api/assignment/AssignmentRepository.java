@@ -33,4 +33,10 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
     boolean existsByDateAndZoneId(LocalDate date, Long zoneId);
 
     boolean existsByZoneId(Long zoneId);
+
+    /** Tarjetas con foto anteriores a {@code cutoff} (limpieza automática). */
+    List<Assignment> findByDateBeforeAndPhotoUrlIsNotNull(LocalDate cutoff);
+
+    @Query("select a.photoUrl from Assignment a where a.photoUrl is not null")
+    List<String> findAllPhotoUrls();
 }

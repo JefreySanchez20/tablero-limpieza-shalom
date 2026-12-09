@@ -38,6 +38,8 @@ export interface AssignmentDto {
   doneAt: string | null
   note: string | null
   photoUrl: string | null
+  /** La foto se borró sola por antigüedad (más de 90 días). */
+  photoExpired: boolean
   zone: { id: number; name: string; difficulty: number }
   worker: { id: number; fullName: string; color: string } | null
   checklist: { id: number; text: string; done: boolean }[]
@@ -132,4 +134,48 @@ export interface AbsenceCreate {
   date: string
   reason?: string | null
   reassign: boolean
+}
+
+// ---------- Resumen (dashboard) ----------
+
+export interface WeekPoint {
+  weekStart: string
+  /** null: esa semana no hubo nada que medir */
+  pct: number | null
+}
+
+export interface DashboardTotals {
+  assigned: number
+  done: number
+  skipped: number
+  pending: number
+  pct: number | null
+  photoPct: number | null
+  /** "HH:mm" en Lima */
+  avgDoneTime: string | null
+  absenceDays: number
+}
+
+export interface WorkerStats extends DashboardTotals {
+  workerId: number
+  fullName: string
+  color: string
+  trend: WeekPoint[]
+}
+
+export interface ZoneMiss {
+  zoneId: number
+  name: string
+  assigned: number
+  missed: number
+  missPct: number
+}
+
+export interface Dashboard {
+  from: string
+  to: string
+  totals: DashboardTotals
+  teamTrend: WeekPoint[]
+  workers: WorkerStats[]
+  zones: ZoneMiss[]
 }

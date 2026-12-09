@@ -11,13 +11,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class StatsController {
 
     private final StatsService service;
+    private final DashboardService dashboard;
 
-    public StatsController(StatsService service) {
+    public StatsController(StatsService service, DashboardService dashboard) {
         this.service = service;
+        this.dashboard = dashboard;
     }
 
     @GetMapping("/api/admin/stats")
     public List<StatsRow> stats(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
         return service.week(weekStart);
+    }
+
+    @GetMapping("/api/admin/stats/dashboard")
+    public DashboardDto dashboard(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return dashboard.get(from, to);
     }
 }

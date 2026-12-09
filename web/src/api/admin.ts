@@ -5,6 +5,7 @@ import type {
   AbsenceCreate,
   AbsenceDto,
   BoardDto,
+  Dashboard,
   StatsRow,
   UserDto,
   WorkerCreate,
@@ -48,6 +49,8 @@ export const adminApi = {
   clearWeek: (weekStart: string) => http.delete('/admin/board', { params: { weekStart } }),
   whatsapp: (date: string) =>
     http.get<{ text: string }>('/admin/share/whatsapp', { params: { date } }).then((r) => r.data.text),
+  dashboard: (from: string, to: string) =>
+    http.get<Dashboard>('/admin/stats/dashboard', { params: { from, to } }).then((r) => r.data),
   stats: (weekStart: string) => http.get<StatsRow[]>('/admin/stats', { params: { weekStart } }).then((r) => r.data),
 
   // Ausencias (Fase 2)

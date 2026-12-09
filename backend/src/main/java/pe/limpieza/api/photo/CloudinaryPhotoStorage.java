@@ -2,6 +2,10 @@ package pe.limpieza.api.photo;
 
 import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,13 +42,47 @@ public class CloudinaryPhotoStorage implements PhotoStorage {
     @Override
     public void delete(String url) {
         String id = publicIdFromUrl(url);
-        if (id == null) {
-            return;
+        if (id != null) {
+            deleteKey(id);
         }
+    }
+
+    @Override
+    public List<StoredPhoto> list() {
+        List<StoredPhoto> out = new ArrayList<>();
+        String cursor = null;
         try {
-            cloudinary.uploader().destroy(id, ObjectUtils.asMap("resource_type", "image"));
+            do {
+                Map<String, Object> opts = new HashMap<>(ObjectUtils.asMap(
+                        "type", "upload", "resource_type", "image", "prefix", PhotoService.ROOT_FOLDER + "/",
+                        "max_results", 500));
+                if (cursor != null) {
+                    opts.put("next_cursor", cursor);
+                }
+                Map<?, ?> res = cloudinary.api().resources(opts);
+                for (Object o : (List<?>) res.get("resources")) {
+                    Map<?, ?> r = (Map<?, ?>) o;
+                    out.add(new StoredPhoto((String) r.get("public_id"), Instant.parse((String) r.get("created_at"))));
+                }
+                cursor = (String) res.get("next_cursor");
+            } while (cursor != null);
         } catch (Exception e) {
-            log.warn("No se pudo borrar la foto anterior {}: {}", id, e.getMessage());
+            throw new IllegalStateException("No se pudo listar las fotos de Cloudinary", e);
+        }
+        return out;
+    }
+
+    @Override
+    public String keyOf(String url) {
+        return publicIdFromUrl(url);
+    }
+
+    @Override
+    public void deleteKey(String key) {
+        try {
+            cloudinary.uploader().destroy(key, ObjectUtils.asMap("resource_type", "image"));
+        } catch (Exception e) {
+            log.warn("No se pudo borrar la foto {}: {}", key, e.getMessage());
         }
     }
 

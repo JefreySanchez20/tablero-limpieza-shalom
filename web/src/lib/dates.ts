@@ -72,3 +72,30 @@ export function weekRange(weekStart: string): string {
 export function timeLima(iso: string): string {
   return dayjs(iso).tz(TZ).format('H:mm')
 }
+
+// ---------- Meses (Resumen) ----------
+
+/** Primer día del mes de `date`. */
+export function monthStartOf(date: string = todayLima()): string {
+  return d(date).startOf('month').format(FMT)
+}
+
+/** Último día del mes de `date`. */
+export function monthEndOf(date: string): string {
+  return d(date).endOf('month').format(FMT)
+}
+
+export function addMonths(date: string, months: number): string {
+  return d(date).add(months, 'month').format(FMT)
+}
+
+/** "Diciembre 2026" */
+export function monthLabel(date: string): string {
+  const s = d(date).format('MMMM YYYY')
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** "16 nov" */
+export function dayMonth(date: string): string {
+  return d(date).format('D MMM').replace('.', '')
+}

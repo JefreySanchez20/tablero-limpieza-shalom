@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pe.limpieza.api.absence.Absence;
@@ -21,6 +22,7 @@ import pe.limpieza.api.assignment.AssignmentService;
 import pe.limpieza.api.assignment.AssignmentStatus;
 import pe.limpieza.api.common.ApiException;
 import pe.limpieza.api.common.TimeUtils;
+import pe.limpieza.api.photo.PhotosDiscardedEvent;
 
 @Service
 public class BoardService {
@@ -29,13 +31,16 @@ public class BoardService {
     private final AbsenceRepository absences;
     private final RotationService rotation;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public BoardService(AssignmentRepository assignments, AbsenceRepository absences, RotationService rotation,
-                        Clock clock) {
+                        Clock clock,
+                        ApplicationEventPublisher events) {
         this.assignments = assignments;
         this.absences = absences;
         this.rotation = rotation;
         this.clock = clock;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -113,6 +118,10 @@ public class BoardService {
         List<Assignment> pending = assignments.findByDateBetween(weekStart, weekStart.plusDays(6)).stream()
                 .filter(a -> a.getStatus() == AssignmentStatus.PENDING)
                 .toList();
+        PhotosDiscardedEvent discarded = PhotosDiscardedEvent.of(pending);
+        if (discarded != null) {
+            events.publishEvent(discarded);
+        }
         assignments.deleteAll(pending);
     }
 

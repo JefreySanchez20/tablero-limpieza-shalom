@@ -55,6 +55,10 @@ public class Assignment {
     @Column(name = "photo_url", length = 500)
     private String photoUrl;
 
+    /** La foto se borró por antigüedad (PhotoCleanupJob). */
+    @Column(name = "photo_expired", nullable = false)
+    private boolean photoExpired;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "checklist_done", nullable = false, columnDefinition = "jsonb")
     private List<Long> checklistDone = new ArrayList<>();
@@ -79,6 +83,8 @@ public class Assignment {
     public void setNote(String note) { this.note = note; }
     public String getPhotoUrl() { return photoUrl; }
     public void setPhotoUrl(String photoUrl) { this.photoUrl = photoUrl; }
+    public boolean isPhotoExpired() { return photoExpired; }
+    public void setPhotoExpired(boolean photoExpired) { this.photoExpired = photoExpired; }
     public List<Long> getChecklistDone() { return checklistDone; }
     public void setChecklistDone(List<Long> checklistDone) { this.checklistDone = checklistDone; }
     public OffsetDateTime getUpdatedAt() { return updatedAt; }
