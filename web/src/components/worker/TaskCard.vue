@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Check, ChevronRight, Undo2 } from 'lucide-vue-next'
+import { Camera, Check, ChevronRight, Undo2 } from 'lucide-vue-next'
 import type { AssignmentDto } from '@/api/types'
 import { timeLima } from '@/lib/dates'
 
@@ -24,8 +24,16 @@ const emit = defineEmits<{ open: []; toggle: [] }>()
       <ChevronRight class="size-6 text-slate-400" aria-hidden="true" />
     </button>
     <div v-if="!readonly && task.status !== 'SKIPPED'" class="border-t border-slate-100 p-3">
+      <!-- Sin foto no se puede marcar hecho: el botón lleva al detalle para tomarla. -->
       <button
-        v-if="task.status !== 'DONE'"
+        v-if="task.status !== 'DONE' && !task.photoUrl"
+        class="press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-lg font-bold text-white active:bg-brand-800"
+        @click="emit('open')"
+      >
+        <Camera class="size-6" aria-hidden="true" /> Tomar foto
+      </button>
+      <button
+        v-else-if="task.status !== 'DONE'"
         class="press flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 text-lg font-bold text-white active:bg-emerald-800 disabled:opacity-60"
         :disabled="busy"
         @click="emit('toggle')"

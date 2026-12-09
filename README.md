@@ -13,7 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](#tecnologías)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](#tecnologías)
 [![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)](#pwa-offline-y-notificaciones)
-[![Tests](https://img.shields.io/badge/tests-59_en_verde-success)](#tests)
+[![Tests](https://img.shields.io/badge/tests-61_en_verde-success)](#tests)
 
 [Funcionalidades](#funcionalidades) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Correr en local](#correr-en-local) · [Despliegue](#despliegue)
 
@@ -193,7 +193,7 @@ cd backend
 mvn test
 ```
 
-**59 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
+**61 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
 
 ## Despliegue
 

@@ -33,12 +33,15 @@ class WorkerAssignmentRulesTest {
     private AssignmentRepository repo;
     private AssignmentService service;
     private Assignment assignment;
+    private pe.limpieza.api.photo.PhotoStorage photos;
 
     @BeforeEach
     void setUp() throws Exception {
         repo = mock(AssignmentRepository.class);
+        photos = mock(pe.limpieza.api.photo.PhotoStorage.class);
+        org.mockito.Mockito.when(photos.enabled()).thenReturn(true);
         service = new AssignmentService(repo, mock(ZoneService.class), mock(WorkerService.class), clock,
-                mock(ApplicationEventPublisher.class));
+                mock(ApplicationEventPublisher.class), photos);
 
         User worker = new User();
         worker.setId(1L);
@@ -64,7 +67,21 @@ class WorkerAssignmentRulesTest {
     }
 
     @Test
+    void doneRequiresPhoto() {
+        assertCode(() -> service.workerPatch(1L, 55L,
+                new AssignmentRequests.WorkerPatch(AssignmentStatus.DONE, null, null)), "VALIDATION_ERROR");
+    }
+
+    @Test
+    void doneWithoutPhotoAllowedWhenPhotosDisabled() {
+        org.mockito.Mockito.when(photos.enabled()).thenReturn(false);
+        var dto = service.workerPatch(1L, 55L, new AssignmentRequests.WorkerPatch(AssignmentStatus.DONE, null, null));
+        assertThat(dto.status()).isEqualTo(AssignmentStatus.DONE);
+    }
+
+    @Test
     void ownerCanMarkTodayAsDone() {
+        assignment.setPhotoUrl("https://cdn.test/foto.jpg");
         var dto = service.workerPatch(1L, 55L, new AssignmentRequests.WorkerPatch(AssignmentStatus.DONE, null, null));
         assertThat(dto.status()).isEqualTo(AssignmentStatus.DONE);
         assertThat(dto.doneAt()).isEqualTo(TimeUtils.now(clock));

@@ -35,14 +35,17 @@ public class AssignmentService {
     private final WorkerService workerService;
     private final Clock clock;
     private final ApplicationEventPublisher events;
+    private final pe.limpieza.api.photo.PhotoStorage photoStorage;
 
     public AssignmentService(AssignmentRepository assignments, ZoneService zoneService, WorkerService workerService,
-                             Clock clock, ApplicationEventPublisher events) {
+                             Clock clock, ApplicationEventPublisher events,
+                             pe.limpieza.api.photo.PhotoStorage photoStorage) {
         this.assignments = assignments;
         this.zoneService = zoneService;
         this.workerService = workerService;
         this.clock = clock;
         this.events = events;
+        this.photoStorage = photoStorage;
     }
 
     // ---------- Admin ----------
@@ -150,6 +153,12 @@ public class AssignmentService {
         if (req.status() != null) {
             if (req.status() == AssignmentStatus.SKIPPED) {
                 throw ApiException.validation("status", "Solo puedes marcar hecho o pendiente");
+            }
+            // La foto es obligatoria para marcar "hecho" (si las fotos están activas en el servidor).
+            if (req.status() == AssignmentStatus.DONE && a.getStatus() != AssignmentStatus.DONE
+                    && a.getPhotoUrl() == null && photoStorage.enabled()) {
+                throw new ApiException(org.springframework.http.HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
+                        "Primero toma la foto de la zona limpia.", java.util.Map.of("photo", "Requerida"), null);
             }
             applyStatus(a, req.status());
         }

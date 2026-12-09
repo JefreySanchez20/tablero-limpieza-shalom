@@ -68,7 +68,7 @@ async function saveNote() {
 </script>
 
 <template>
-  <div class="px-4 pt-4 pb-28 pt-safe">
+  <div class="px-4 pt-4 pb-36 pt-safe">
     <button class="mb-3 flex h-12 items-center gap-2 font-medium text-brand-700" @click="router.push('/hoy')">
       <ArrowLeft class="size-6" aria-hidden="true" /> Volver
     </button>
@@ -111,9 +111,19 @@ async function saveNote() {
 
       <div class="fixed inset-x-0 bottom-16 z-30 border-t border-slate-200 bg-white p-4 pb-safe">
         <div class="mx-auto max-w-lg">
-          <AppButton v-if="task.status === 'PENDING'" size="lg" block :loading="busy" class="!h-16 !bg-emerald-600 !text-xl" @click="setStatus('DONE')">
-            <Check class="size-7" aria-hidden="true" /> Marcar como hecho
-          </AppButton>
+          <template v-if="task.status === 'PENDING'">
+            <p v-if="!task.photoUrl" class="mb-2 text-center font-medium text-amber-700">Toma la foto para poder marcar como hecho</p>
+            <AppButton
+              size="lg"
+              block
+              :loading="busy"
+              :disabled="!task.photoUrl"
+              class="!h-16 !bg-emerald-600 !text-xl disabled:!bg-slate-300 disabled:!text-slate-600"
+              @click="setStatus('DONE')"
+            >
+              <Check class="size-7" aria-hidden="true" /> Marcar como hecho
+            </AppButton>
+          </template>
           <div v-else-if="task.status === 'DONE'" class="flex items-center justify-between gap-3">
             <p class="text-lg font-semibold text-emerald-700">Hecho a las {{ task.doneAt ? timeLima(task.doneAt) : '' }}</p>
             <AppButton variant="secondary" size="lg" :loading="busy" @click="setStatus('PENDING')">Deshacer</AppButton>

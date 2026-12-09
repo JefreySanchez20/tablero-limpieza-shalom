@@ -39,7 +39,7 @@ async function onPick(e: Event) {
 
 <template>
   <section>
-    <h2 class="mb-2 text-lg font-semibold">Foto <span class="font-normal text-slate-500">(opcional)</span></h2>
+    <h2 class="mb-2 text-lg font-semibold">Foto <span class="font-normal text-slate-500">(obligatoria)</span></h2>
     <div v-if="photoUrl || preview" class="relative mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
       <img :src="preview ?? photoUrl ?? ''" alt="Foto de la zona limpia" class="max-h-80 w-full object-cover" />
       <div v-if="stage !== 'idle'" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-8 text-white" role="status">
