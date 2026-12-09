@@ -95,4 +95,29 @@ class RotationPlannerTest {
         RotationPlanner p = new RotationPlanner(MON, List.of(), Map.of());
         assertThat(p.choose(10L, 3, MON, List.of(7L, 3L, 5L))).isEqualTo(3L);
     }
+
+    @Test
+    void everyAvailableWorkerGetsSomethingEveryDay() {
+        // Caso real: 6 trabajadores, 8 zonas de la misma dificultad todos los días, una falta algunos días.
+        List<Long> six = List.of(1L, 2L, 3L, 4L, 5L, 6L);
+        List<Long> zones = List.of(20L, 21L, 22L, 23L, 24L, 25L, 26L, 27L);
+        RotationPlanner p = new RotationPlanner(MON, List.of(), Map.of());
+        Map<Long, Integer> week = new HashMap<>();
+        for (int d = 0; d < 7; d++) {
+            List<Long> available = new ArrayList<>(six);
+            if (d == 3) available.remove(1L);
+            if (d == 4) available.remove(3L);
+            Map<Long, Integer> today = new HashMap<>();
+            for (Long z : zones) {
+                Long w = p.choose(z, 2, MON.plusDays(d), available);
+                today.merge(w, 1, Integer::sum);
+                week.merge(w, 1, Integer::sum);
+            }
+            assertThat(today.keySet()).as("día %d", d).containsExactlyInAnyOrderElementsOf(available);
+            assertThat(today.values()).as("día %d", d).allMatch(n -> n <= 2);
+        }
+        int max = week.values().stream().max(Integer::compare).orElseThrow();
+        int min = week.values().stream().min(Integer::compare).orElseThrow();
+        assertThat(max - min).isLessThanOrEqualTo(2);
+    }
 }

@@ -13,7 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](#tecnologías)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](#tecnologías)
 [![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)](#pwa-offline-y-notificaciones)
-[![Tests](https://img.shields.io/badge/tests-61_en_verde-success)](#tests)
+[![Tests](https://img.shields.io/badge/tests-62_en_verde-success)](#tests)
 
 [Funcionalidades](#funcionalidades) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Correr en local](#correr-en-local) · [Despliegue](#despliegue)
 
@@ -139,9 +139,10 @@ Todo corre en **planes gratuitos** (Render, Neon, Cloudinary y cron-job.org).
 ### Cómo reparte "Generar semana"
 No es aleatorio. Para cada día toma las zonas que tocan ese día, **de la más pesada a la más liviana**, y le da cada zona al trabajador disponible que:
 
-1. lleva **menos carga** esa semana (suma de dificultad),
-2. a igualdad, hizo **menos veces esa zona** en las últimas 4 semanas,
-3. a igualdad, hace **más tiempo** que no la hace.
+1. tiene **menos zonas ese día** (todos reciben algo cada día antes de que alguien reciba una segunda),
+2. a igualdad, lleva **menos carga** esa semana (suma de dificultad),
+3. a igualdad, hizo **menos veces esa zona** en las últimas 4 semanas,
+4. a igualdad, hace **más tiempo** que no la hace.
 
 Nunca asigna a quien tiene una **ausencia** ese día ni a trabajadores desactivados, y no toca lo ya **hecho**. La lógica vive en una clase pura (`RotationPlanner`, sin Spring) cubierta por tests unitarios.
 
@@ -193,7 +194,7 @@ cd backend
 mvn test
 ```
 
-**61 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
+**62 tests**: unitarios (rotación, reglas del trabajador, autenticación, push) e integración de punta a punta con **PostgreSQL real vía Testcontainers** (cada fase del proyecto tiene su suite). Incluye un test que **cifra y envía un Web Push real** a un servidor HTTP local para validar VAPID + `aes128gcm`.
 
 ## Despliegue
 
