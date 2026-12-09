@@ -13,6 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](#tecnologías)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](#tecnologías)
 [![PWA](https://img.shields.io/badge/PWA-instalable-5A0FC8?logo=pwa&logoColor=white)](#pwa-offline-y-notificaciones)
+[![Docker](https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white)](#con-docker-un-solo-comando)
 [![Tests](https://img.shields.io/badge/tests-62_en_verde-success)](#tests)
 
 [Funcionalidades](#funcionalidades) · [Capturas](#capturas) · [Arquitectura](#arquitectura) · [Correr en local](#correr-en-local) · [Despliegue](#despliegue)
@@ -132,7 +133,7 @@ Todo corre en **planes gratuitos** (Render, Neon, Cloudinary y cron-job.org).
 | **PWA** | vite-plugin-pwa (Workbox, `injectManifest`) · Web Push con VAPID · caché *network-first* para "Hoy" |
 | **Archivos** | Cloudinary (miniaturas con transformaciones en la URL) · compresión en el navegador con `browser-image-compression` |
 | **Tests** | JUnit 5 · AssertJ · Mockito · MockMvc · **Testcontainers** (PostgreSQL real) |
-| **Infra** | Docker (build multi-stage) · Render (Web Service + Static Site) · Neon · cron-job.org |
+| **Infra** | Docker (imágenes multi-stage para API y web) · Docker Compose · Render (Web Service + Static Site) · Neon · cron-job.org |
 
 ## Detalles técnicos destacados
 
@@ -167,7 +168,27 @@ Nunca asigna a quien tiene una **ausencia** ese día ni a trabajadores desactiva
 
 ## Correr en local
 
-**Requisitos:** Java 21, Maven, Node 22+ y Docker.
+### Con Docker (un solo comando)
+
+**Requisito:** Docker. Levanta la base de datos, la API y la web:
+
+```bash
+docker compose up --build
+```
+
+| Servicio | URL |
+|---|---|
+| Web (PWA) | http://localhost:8081 — entra con `admin` / `admin1234` |
+| API | http://localhost:8080/api/health |
+| PostgreSQL | dentro de la red de Docker (volumen `pgdata`) |
+
+- `backend/Dockerfile`: build multi-stage (Maven → JRE 21 Alpine). Es la misma imagen que corre en producción en Render.
+- `web/Dockerfile`: build multi-stage (Node 22 → nginx) con *fallback* de SPA y `sw.js` sin caché.
+- Sin Cloudinary, las fotos se guardan en el volumen `uploads`. Para borrar todos los datos: `docker compose down -v`.
+
+### Sin Docker (para desarrollar)
+
+**Requisitos:** Java 21, Maven, Node 22+ y Docker (solo para la base de datos).
 
 ```bash
 # 1. Base de datos
