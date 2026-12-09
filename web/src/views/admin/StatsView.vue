@@ -208,10 +208,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
         </ul>
       </section>
 
-      <!-- Vista de tabla -->
-      <details class="rounded-2xl border border-slate-200 bg-white">
-        <summary class="cursor-pointer px-4 py-3 text-sm font-medium text-slate-700">Ver como tabla</summary>
-        <div class="overflow-x-auto px-4 pb-4">
+      <!-- Tabla con todos los números (siempre visible) -->
+      <section>
+        <h2 class="mb-3 text-lg font-semibold">Todos los números</h2>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white px-4 pb-2">
           <table class="w-full min-w-[40rem] text-left text-sm">
             <thead class="text-slate-500">
               <tr>
@@ -249,7 +249,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
             </tbody>
           </table>
         </div>
-      </details>
+      </section>
     </div>
   </div>
 </template>
